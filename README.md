@@ -4,6 +4,7 @@
 
 **Toss a coin until you get two heads in a row. Every moment and every cumulant of the wait is an even number, and here is a machine-checked proof.**
 
+[![verify](https://github.com/saintkurt05/two-heads-moments/actions/workflows/verify.yml/badge.svg)](https://github.com/saintkurt05/two-heads-moments/actions/workflows/verify.yml)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-2b6cb0)
 ![Mathlib 4.36.0](https://img.shields.io/badge/Mathlib-v4.36.0-2b6cb0)
 ![sorry: 0](https://img.shields.io/badge/sorry-0-2f855a)
@@ -25,6 +26,8 @@ For every `n ≥ 1`:
 | Raw moment `E[T^n]` | 6, 58, 822, 15514, 366006 | even integer | [A302922](https://oeis.org/A302922) |
 | Central moment `E[(T-6)^n]` | 0, 22, 210, 4426, 102330 | even integer | [A302924](https://oeis.org/A302924) |
 | Cumulant | 6, 22, 210, 2974, 56130 | even integer | [A302926](https://oeis.org/A302926) |
+
+To see exactly what is claimed without reading the proof, open [`Challenge.lean`](Challenge.lean). It is one short file of definitions and statements.
 
 The OEIS entries word these as patterns that "appear" to hold. Part of this was already known: see [What was known](#what-was-known). The Lean statement uses Mathlib's own `moment`, `centralMoment` and `cgf`:
 
@@ -56,7 +59,14 @@ The first command downloads a prebuilt Mathlib (several GB). The build should fi
 'TwoHeads.prob_eq_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
-Those are Lean's three standard axioms. An unfinished proof would show `sorryAx` in that list.
+Those are Lean's three standard axioms. An unfinished proof would show `sorryAx` in that list. Three warnings about `sorry` appear only if you build `Challenge`, where the proofs are left out on purpose.
+
+Two stricter checks run on GitHub for every change. They need Linux, because they use the `bwrap` sandbox:
+
+| Command | What it confirms |
+| --- | --- |
+| `lake comparator --paranoid` | The proved theorems match `Challenge.lean` exactly, use only the three standard axioms, and pass Lean's kernel and the other proof checkers bundled with Lean |
+| `lake check` | The whole project passes when its exported proof is replayed through Lean's kernel |
 
 ## How the proof works
 
@@ -84,10 +94,13 @@ The hardest part in Lean is the analysis, not the parity: proving the series con
 
 | File | Contents |
 | --- | --- |
+| [`Challenge.lean`](Challenge.lean) | The statement alone, with its proofs left as `sorry` on purpose |
 | [`TwoHeads/Basic.lean`](TwoHeads/Basic.lean) | Distribution, convergence, first-step identity, recurrence |
 | [`TwoHeads/Coins.lean`](TwoHeads/Coins.lean) | Counts toss strings to show the distribution is the right one |
 | [`TwoHeads/Main.lean`](TwoHeads/Main.lean) | Probability measure and the three theorems |
 | [`TwoHeads.lean`](TwoHeads.lean) | Sanity checks against OEIS values, axiom report |
+| [`comparator.json`](comparator.json) | Which theorems `lake comparator` compares |
+| [`formalization.yaml`](formalization.yaml) | Sources, related work, AI use and review status, in a standard format |
 
 ## What was known
 
@@ -99,11 +112,11 @@ The hardest part in Lean is the analysis, not the parity: proving the series con
 
 ## AI disclosure
 
-The conjecture search, the proof, the Lean code and this README were produced with Claude (Anthropic) running in Claude Code, directed by Kurt Encarnacion. Lean checks that the proofs follow from the definitions. Whether the definitions match the OEIS wording is a human judgement, so the statement is worth reading for yourself. It has not been peer reviewed.
+The conjecture search, the proof, the Lean code and this README were produced with Claude (Anthropic) running in Claude Code, directed by Kurt Encarnacion. Lean checks that the proofs follow from the definitions. Whether the definitions match the OEIS wording is a human judgement, so the statement is worth reading for yourself. There has been no independent human review.
 
 ## Credits
 
-The sequences and the original observations are by Albert Gordon Smith (2018), in the [OEIS](https://oeis.org/) entries above. Built on [Mathlib](https://github.com/leanprover-community/mathlib4).
+The sequences and the original observations are by Albert Gordon Smith (2018), in the [OEIS](https://oeis.org/) entries above. The separate statement file, the two checks and the metadata follow the layout of Sean Michael S. Caguiwa's [erdos1045-even](https://github.com/SeanYooo/erdos1045-even). Built on [Mathlib](https://github.com/leanprover-community/mathlib4).
 
 ## License
 

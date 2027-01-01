@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Probability.Moments.MGFAnalytic
+public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 public import TwoHeads.Basic
 
 open MeasureTheory ProbabilityTheory Filter Topology Finset
@@ -17,10 +19,22 @@ noncomputable def tossPMF : PMF ℕ :=
     rw [CompleteLattice.summable.hasSum_iff, ← ENNReal.ofReal_tsum_of_nonneg prob_nonneg summable_prob,
       tsum_prob, ENNReal.ofReal_one]⟩
 
-/-- The same distribution, as a probability measure on `ℕ`. -/
-noncomputable def tossMeasure : Measure ℕ := tossPMF.toMeasure
+/-- The distribution of the number of tosses, as a measure on `ℕ`: mass `prob k` at each `k`. -/
+noncomputable def tossMeasure : Measure ℕ :=
+  Measure.sum fun k => ENNReal.ofReal (prob k) • Measure.dirac k
 
-instance : IsProbabilityMeasure tossMeasure := by unfold tossMeasure; infer_instance
+lemma tossMeasure_eq : tossMeasure = tossPMF.toMeasure := by
+  refine Measure.ext_of_singleton fun k => ?_
+  rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton k), tossMeasure,
+    Measure.sum_apply _ (measurableSet_singleton k), tsum_eq_single k]
+  · simp; rfl
+  · intro j hj; simp [hj]
+
+/-- The masses add up to `1`. -/
+theorem isProbabilityMeasure_tossMeasure : IsProbabilityMeasure tossMeasure := by
+  rw [tossMeasure_eq]; infer_instance
+
+instance : IsProbabilityMeasure tossMeasure := isProbabilityMeasure_tossMeasure
 
 /-- The number of tosses, as a real random variable. -/
 def T : ℕ → ℝ := fun k => (k : ℝ)
@@ -34,7 +48,7 @@ lemma integrable_of_summable {f : ℕ → ℝ} (h : Summable fun k => |f k| * pr
   rw [HasFiniteIntegral, lintegral_countable']
   have : ∀ k, ‖f k‖ₑ * tossMeasure {k} = ENNReal.ofReal (|f k| * prob k) := by
     intro k
-    rw [tossMeasure, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton k),
+    rw [tossMeasure_eq, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton k),
       ENNReal.ofReal_mul (abs_nonneg _), ← Real.norm_eq_abs, ofReal_norm]
     rfl
   simp_rw [this]
@@ -47,7 +61,9 @@ lemma integrable_pow (n : ℕ) : Integrable (fun k => T k ^ n) tossMeasure := by
   simpa [T] using summable_pow n
 
 lemma integral_pow (n : ℕ) : ∫ k, T k ^ n ∂tossMeasure = rawSum n := by
-  rw [tossMeasure, PMF.integral_eq_tsum _ _ (integrable_pow n), rawSum]
+  have h := integrable_pow n
+  rw [tossMeasure_eq] at h ⊢
+  rw [PMF.integral_eq_tsum _ _ h, rawSum]
   exact tsum_congr fun k => by rw [tossPMF_toReal, smul_eq_mul, mul_comm, T]
 
 lemma moment_eq (n : ℕ) : moment T n tossMeasure = rawSum n := by

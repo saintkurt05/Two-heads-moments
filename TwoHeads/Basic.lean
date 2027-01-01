@@ -1,8 +1,11 @@
 module
 
-public import Mathlib
+public import Mathlib.Analysis.SpecificLimits.Normed
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Data.Nat.Fib.Basic
+import Mathlib.Tactic.LinearCombination
 
-open MeasureTheory ProbabilityTheory Filter Topology Finset
+open Filter Topology Finset
 open scoped BigOperators
 
 @[expose] public section

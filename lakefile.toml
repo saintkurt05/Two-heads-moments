@@ -1,6 +1,10 @@
 name = "TwoHeads"
 defaultTargets = ["TwoHeads"]
 
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
 [[require]]
 name = "mathlib"
 git = "https://github.com/leanprover-community/mathlib4"
@@ -8,3 +12,8 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "TwoHeads"
+
+# The statement alone. Its proofs are `sorry` on purpose, so it is not a default target;
+# `lake comparator` builds it by name.
+[[lean_lib]]
+name = "Challenge"
