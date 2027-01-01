@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.Infix
 public import TwoHeads.Basic
 
 /-! Ties `prob` to actual coin tosses, by counting heads/tails strings. -/

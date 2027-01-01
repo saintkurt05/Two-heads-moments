@@ -1,0 +1,113 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Two heads in a row: every moment and cumulant is even"
+  description: >-
+    Let T be the number of fair-coin tosses until two heads in a row first appear, so that
+    P(T = k) = F(k-1) / 2^k with F the Fibonacci numbers. This project proves that for every
+    n >= 1 the raw moment E[T^n], the central moment E[(T - 6)^n] and the n-th cumulant are even
+    integers. The OEIS entries A302922, A302924 and A302926 word these as patterns that "appear"
+    to hold. The recurrence for the raw moments was already known, and their evenness follows
+    from it in one line.
+  authors:
+    - "Kurt Encarnacion"
+  responsible_maintainers:
+    - "Kurt Encarnacion"
+  license: "MIT"
+
+classification:
+  arxiv: ["math.PR", "math.CO"]
+  msc2020: ["60C05", "11B39"]
+
+sources:
+  - title: "OEIS A302922: raw moments of a Fibonacci-geometric probability distribution"
+    authors:
+      - "Albert Gordon Smith"
+    id: "https://oeis.org/A302922"
+    type: "database entry"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: "Remarks that the raw moments appear to be even for n >= 1."
+  - title: "OEIS A302924: central moments of the same distribution"
+    authors:
+      - "Albert Gordon Smith"
+    id: "https://oeis.org/A302924"
+    type: "database entry"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: "Remarks that the central moments appear to be even integers for n >= 1."
+  - title: "OEIS A302926: cumulants of the same distribution"
+    authors:
+      - "Albert Gordon Smith"
+    id: "https://oeis.org/A302926"
+    type: "database entry"
+    relationship: "independently-proves"
+    author_endorsement: "not-contacted"
+    note: "Remarks that the cumulants appear to be even integers for n >= 0."
+  - title: "Moments for generalizations of a coin flip game"
+    authors:
+      - "Jia Huang"
+    id: "https://arxiv.org/abs/2605.19904"
+    type: "paper"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Theorem 3.1 with p = 1/2 and k = 2 is the raw-moment recurrence used here, and the paper
+      notes that the raw moments are integers. A keyword search of its source found no statement
+      about evenness, central moments or cumulants.
+  - title: "A Probabilistic View of Certain Weighted Fibonacci Sums"
+    authors:
+      - "Arthur T. Benjamin"
+      - "Judson D. Neer"
+      - "Daniel E. Otero"
+      - "James A. Sellers"
+    id: "https://math.hmc.edu/wp-content/uploads/sites/5/2019/06/A-Probabilistic-View-of-Certain-Weighted-Fibonacci-Sums.pdf"
+    type: "paper"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Fibonacci Quarterly 41 (2003), 360-364. Derives the same recurrence for T - 1. Does not
+      mention evenness, central moments or cumulants.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers-2026"
+    relationship: "independent"
+    note: >-
+      Formalizes Huang's paper, including integrality of the raw moments. No evenness statement
+      was found in its file on runs of heads. No code was reused.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Claude Opus 5.6"
+      framework: "Claude Code"
+      tool_setup: "Claude Opus 5.6 in Claude Code, running Lean 4.36.0 with Mathlib from the command line."
+  notes: >-
+    The model searched for candidate problems and wrote the proof, the Lean code and the
+    documentation. The maintainer set the rules for the search, chose this problem from three
+    candidates and decided to publish it.
+
+status:
+  scope: "Complete proof of the three theorems listed in comparator.json."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+fidelity:
+  divergences: >-
+    The distribution is defined on the natural numbers by F(k-1) / 2^k, as in the OEIS. The link
+    to coins is a separate theorem, prob_eq_count, which counts toss strings of length k. No
+    infinite sequence of tosses is constructed. The n-th cumulant is stated as the n-th derivative
+    at 0 of Mathlib's cumulant generating function. The `sorry`s in Challenge.lean are intended
+    placeholders for the compared theorems.
+
+review:
+  status: "unchecked"
+  notes: >-
+    No independent human review. A separate AI agent, also Claude, checked the first published
+    version against the OEIS wording and recomputed the values for n <= 40 by another method.
