@@ -108,6 +108,7 @@ The hardest part in Lean is the analysis, not the parity: proving the series con
 - **Central moments: a short step from there**, using the binomial formula. I found no earlier written proof.
 - **Cumulants:** I found no earlier proof. The argument is a short induction on the standard moment-cumulant recurrence.
 - I searched OEIS, GitHub and the web (including arXiv) on 1 January 2027. A search can miss things, so please open an issue if you know of earlier work.
+- **OEIS status:** a [proposed edit to A302926](https://oeis.org/draft/A302926) pointing here was submitted on 1 January 2027 and is waiting for editor review.
 - The argument is short and elementary. This is a formal proof of small remarks that the OEIS still words as "appears to be", not the solution of a famous problem.
 
 ## AI disclosure
